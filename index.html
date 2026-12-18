@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포레스텔라 도입부 플레이어</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0f1a16);--card:light-dark(#fff,#18261f);--ink:light-dark(#13201a,#e8f0ec);--mute:light-dark(#5b6b63,#9fb1a8);--acc:#2f8f62;--line:light-dark(#dbe4df,#2a3a32)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:16px}
+h1{font-size:28px;line-height:1.15;margin:8px 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.vid{position:sticky;top:0;z-index:5;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.vid>div,.vid iframe{position:absolute;inset:0;width:100%;height:100%}
+.now{margin:10px 0 4px;font-weight:700}
+.err{margin:10px 0;padding:12px;border-radius:10px;background:#b3261e;color:#fff;font-size:14px}.err a{color:#fff;font-weight:700}
+a.yt{font-size:13px;color:var(--acc);white-space:nowrap;padding:8px 4px}
+li.nolink .t{opacity:.75}li input{min-height:36px;font-size:16px;flex:1 1 140px}.lrow{display:flex;gap:6px;flex-wrap:wrap;width:100%;padding:6px 0 0 24px}
+.bk{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}.bk summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;font:14px/1.4 monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.bmsg{font-size:14px;color:var(--acc);font-weight:700;min-height:1.4em}
+.ctr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (max-width:480px){main{padding:10px 8px}}.sm{display:grid;gap:4px;margin:6px 0}.sm4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm button{min-height:32px;padding:0;font-size:11px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}.tabs button{padding:0 4px;font-weight:700}
+[hidden]{display:none!important}
+.allb{width:100%;margin:0 0 12px;font-weight:700}.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--acc);color:#fff;margin-right:6px;vertical-align:1px}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 200px}
+ol{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+li{display:flex;align-items:center;gap:6px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+li.cur{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+li .t{flex:1}
+li small{display:block;color:var(--mute);font-size:13px}
+li button{min-height:28px;padding:0 6px;font-size:12px;border-radius:8px}
+.note{font-size:13px;color:var(--mute);margin-top:16px}.tip{font-size:13px;color:var(--mute);margin-top:18px;line-height:1.5}.ver{font-size:11px;color:var(--mute);margin-top:10px;opacity:.8}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>포레스텔라 도입부 플레이어</h1>
+<p class="sub">멤버별로 첫 소절을 부르는 무대 모음</p>
+<div class="tabs" id="tabs"></div>
+<div class="vid"><div id="player"></div></div>
+<div class="err" id="err" hidden></div>
+<div class="now" id="now"></div>
+<div id="sortm" class="ctr sm sm4">
+  <button data-s="start">포레의 시작</button>
+  <button data-s="now">포레의 현재</button>
+  <button data-s="evo">Evolution</button>
+  <button data-s="legacy">THE LEGACY</button>
+</div>
+<div class="ctr sm sm6">
+  <button id="prev">⏮ 이전</button>
+  <button id="play">▶ 재생</button>
+  <button id="next">다음 ⏭</button>
+  <button id="shuf">셔플</button>
+  <button id="rep">반복: 끔</button>
+  <button id="allb">전체곡 랜덤</button>
+</div>
+<div id="smsg" class="bmsg" style="margin:4px 0 8px"></div>
+<ol id="list"></ol>
+<div class="tip">광고 없이 듣고 싶다면: 유튜브 프리미엄 회원이라면 이 기기의 크롬 등 브라우저에서 유튜브에 로그인한 뒤 이 페이지를 열어 보세요.</div>
+<div class="ver">버전 1 · 2026.12.18</div>
+</main>
+<script>
+{
+const KEY='fs-intro-release-v1';
+const MEM=['배두훈','강형호','조민규','고우림','저장소'];
+const seed={"배두훈": [{"id": "EoeaPaDESWE", "title": "Maldita sea mi suerte • 팬텀싱어2 • 2017"}, {"id": "tMzK3peM8wg", "title": "Radioactive(조민규, 고우림, 배두훈) • 팬텀싱어2 • 2017"}, {"id": "VO-kMuK1-vQ", "title": "꽃 피는 날(배두훈,김주택) • 팬텀싱어2 • 2017"}, {"id": "YWUKO6RUlJw", "title": "팬텀싱어2 오디션 첫 무대모음 • 팬텀싱어2 • 2017"}, {"id": "bzKLRTG5bCg", "title": "Dream A Little Dream Of Me • Evolution • 2018"}, {"id": "Qr_vqpFPvCA", "title": "시간여행 • Evolution • 2018"}, {"id": "Aw_DiXVTbnA", "title": "마법의 성 • Mystique • 2019"}, {"id": "wbjhoNBGKW0", "title": "녹두꽃 오프닝 • 녹두꽃 OST Part.3 • 2019"}, {"id": "facu-I30uWE", "title": "The Sound Of Silence • 열린 음악회 • 190106"}, {"id": "ruLxZr-ZN1Q", "title": "나 가거든 • 불후의 명곡 • 190629"}, {"id": "YU3XUoSPls0", "title": "전설의 누군가처럼 • 불후의 명곡 • 191214"}, {"id": "YI2l56stSZI", "title": "좋은 걸 어떡해 • 열린 음악회 • 200308"}, {"id": "lSjqxZ_3TY4", "title": "그 후로 오랫동안 • 불후의 명곡 • 200314"}, {"id": "3ChZDTM5X0E", "title": "야생화 • 유희열의 스케치북 • 200703"}, {"id": "0SVQsqxcbFw", "title": "연 • The Forestella • 2021"}, {"id": "lTtjxdc8khs", "title": "Thriller • The Forestella • 2021"}, {"id": "b7tmuIZt-CI", "title": "Inner Universe • 팬텀싱어 올스타전 • 210420"}, {"id": "T_Y0E6YkT14", "title": "Love Runs Out • 팬텀싱어 올스타전 • 210420"}, {"id": "Ul4rXgDpakM", "title": "Love Poem • 팬텀싱어 올스타전 • 210420"}, {"id": "qgNC3A9wIfw", "title": "Day By Day • 복면가왕 • 210808"}, {"id": "FQpvKLsB0cI", "title": "Timeless • 복면가왕 • 210815"}, {"id": "lmrDbNWB5QA", "title": "Goodbye • 복면가왕 • 210815"}, {"id": "ScwrZAoDaRU", "title": "살다가 • 불후의 명곡 • 211106"}, {"id": "B5zKII_VM6U", "title": "Lazenca, Save Us • 불후의 명곡 • 211225"}, {"id": "HM2SBW25avI", "title": "바람의 노래 • 열린 음악회 • 221127"}, {"id": "pmI2rqqJgKo", "title": "MAMA • 불후의 명곡 • 221224"}, {"id": "cD6Lpe84jFY", "title": "White Night (Remaster ver.) • Unfinished • 2023"}, {"id": "N2anKciIFJY", "title": "White Night (백야) • White Night (백야) • 2023"}, {"id": "eUb4nu6nZBk", "title": "Chosen One • 아라문의 검 OST Part 1 • 2023"}, {"id": "EUJ0HA31EBk", "title": "ESPACITO • 불후의 명곡 • 230715"}, {"id": "vUoc82JPfPY", "title": "Apocalypse • Apocalypse • 2024"}, {"id": "idxHsD8Tgs8", "title": "Stuck In A Maze (AKJ Ver.) (feat. Kebee) • BJJMUSIC ORIGINAL • 2024"}, {"id": "g1P-uHFGamE", "title": "Piano Man • Piano Man • 2024"}, {"id": "N9karSKLb_0", "title": "소식 • 백설공주에게 죽음을 OST • 2024"}, {"id": "eL6dFGQjOfc", "title": "슬픔보다 더 슬픈 이야기 • 불후의 명곡 • 240224"}, {"id": "my4Tfc7zXGQ", "title": "Piano Man • 불후의 명곡 • 240831"}, {"id": "74onv2lr37M", "title": "Armageddon • THE LEGACY • 2026"}, {"id": "_bq-XhUcIos", "title": "You Are My Star • Evolution • 2018"}], "강형호": [{"id": "2SL5UvB_fq8", "title": "Come Un Eterno Addio • 팬텀싱어2 • 2017"}, {"id": "3rs3lskyDa0", "title": "My Eden • Evolution • 2018"}, {"id": "1QDg3l6nIYg", "title": "I’m Coming Now • Evolution • 2018"}, {"id": "qsVoqYuGjp0", "title": "모래 위에 발자국 • 불후의 명곡 • 181110"}, {"id": "Pm0liw7TdbE", "title": "달하 노피곰 도다샤 • Mystique • 2019"}, {"id": "oQAuNB9giPc", "title": "The Sky And The Dawn And The Sun • Mystique • 2019"}, {"id": "uIFJ8tQ_5uI", "title": "달의 아들 • Mystique • 2019"}, {"id": "bIHrmZsvrKc", "title": "Heal The World • 불후의명곡 • 191019"}, {"id": "5UBxszm63QQ", "title": "이등병의 편지 • 불후의 명곡 • 200613"}, {"id": "zDk1AyijEUg", "title": "슬픈 베트리체 • 로또싱어 • 201205"}, {"id": "VTA2AtDM1yM", "title": "넬라 판타지아 • The Forestella • 2021년"}, {"id": "XZD2ksEcl64", "title": "바람이 건네준 말 • The Forestella • 2021"}, {"id": "DjyLvwwQ0i4", "title": "One Love • The Forestella • 2021"}, {"id": "RUoe1e1nsnQ", "title": "The Phantom of the Opera • 로또싱어 • 2021"}, {"id": "TRHx1hRtJzI", "title": "Shape Of You • 팬텀싱어올스타전 • 210420"}, {"id": "lNaN_uegiUU", "title": "Smooth Criminal • 불후의 명곡 • 210612"}, {"id": "_SneRFjBM7Q", "title": "Smooth Criminal • 2022 FORESTELLA FESTIVAL • 2022"}, {"id": "iEFRjlGWv58", "title": "UTOPIA • [The Bloom : UTOPIA] The Borders of Utopia • 2022"}, {"id": "M8rHpyOy1uA", "title": "UTOPIA (Producer Ver.) • [The Bloom : UTOPIA] The Borders of Utopia • 2022"}, {"id": "ralXsga2la4", "title": "Save our lives • The Beginning : World Tree • 2022"}, {"id": "COP6f9p4hDE", "title": "For Life • The Beginning : World Tree • 2022"}, {"id": "fUeUjiigcS0", "title": "숲의 노래 *Special Track (To. SOOP BYEOL) • The Beginning : World Tree • 2022"}, {"id": "nu1_hDEHrbA", "title": "내 마음에 주단을 깔고 • 불후의 명곡 • 220326"}, {"id": "WDju_l75Ij0", "title": "KOOL • KOOL • 2023"}, {"id": "l4mpkLACPJg", "title": "Snow Globe • Unfinished • 2023"}, {"id": "gOLXF7X-2HE", "title": "그리고 봄 • 그리고 봄 • 2024"}, {"id": "TyR-UDD75gI", "title": "Run To You(수백 번 수천 번) • 조립식 가족 OST • 2024"}, {"id": "nobKxT_Ngls", "title": "Still Here • Still Here • 2025"}, {"id": "hOfCBcqSvhQ", "title": "Etude • Etude • 2026"}, {"id": "lKIXpIanXmw", "title": "Nella Notte • Nella Notte • 2026"}, {"id": "bn36rsPas1Q", "title": "꽃병 • THE LEGACY • 2026"}, {"id": "5qE_ekZ-Jto", "title": "The Show Must Go On • THE LEGACY • 2026"}, {"id": "BYMx-yt4dzI", "title": "Parla più piano • THE LEGACY • 2026"}, {"id": "YFUSdsPaMcE", "title": "그리고 봄 • THE LEGACY • 2026"}, {"id": "alWtRqYSp5U", "title": "Snow Globe • THE LEGACY • 2026"}, {"id": "JoS44cs6Buk", "title": "This is our Christmas • This is our Christmas • 2026"}, {"id": "PNiWroSUCRk", "title": "너에게 • 불후의 명곡 • 260321"}], "조민규": [{"id": "PoSIrLRmIzw", "title": "Il Mirto E La Rosa • 팬텀싱어2 • 2017"}, {"id": "rm7RzDaPo2E", "title": "In un′altra vita • 팬텀싱어2 • 2017"}, {"id": "vng2ZseT6sA", "title": "Dell′ Amore Non Si Sa(고우림,조민규,배두훈) • 팬텀싱어2 • 2017"}, {"id": "FYLblfiKia8", "title": "Mi manchi(조민규, 임정모) • 팬텀싱어2 • 2017"}, {"id": "1MojQ66rFrk", "title": "In Un'Altra Vita • Evolution • 2018"}, {"id": "Z0hWgf767IM", "title": "Dell`amore Non Si Sa • Evolution • 2018"}, {"id": "1XktCNn31Lo", "title": "눈을 감아도 • Evolution • 2018"}, {"id": "hQUtkjy6ecc", "title": "사랑의 여정 • Evolution • 2018"}, {"id": "iuJ7YtZQ7To", "title": "Primula • Evolution • 2018"}, {"id": "JRLAbmatSBI", "title": "You Change My World • Evolution • 2018"}, {"id": "Mef9MDqo1Bo", "title": "신라의 달밤 • 불후의 명곡 • 180818"}, {"id": "Ot7JDNYGm5U", "title": "홀로아리랑 • 불후의명곡 • 20181013"}, {"id": "BzRlONhltTM", "title": "My Favorite Things • Mystique • 2019"}, {"id": "y8jC1mdtbcs", "title": "Bohemian Rhapsody • Mystique • 2019"}, {"id": "QyElXdf2oo8", "title": "All The King's Horses • Mystique • 2019"}, {"id": "nxUASv1Z2TU", "title": "Bohemian Rhapsody • 불후의 명곡 • 190223"}, {"id": "A_mBKW1OOIw", "title": "곤드레 만드레 • 불후의 명곡 • 200502"}, {"id": "4O8G4gKKPuY", "title": "함께라는 이유 • The Forestella • 2021"}, {"id": "4XkTLIcFl0c", "title": "달팽이 • 팬텀싱어 올스타전 • 210420"}, {"id": "kuXH_f82das", "title": "Balada De La Trompeta • 팬텀싱어 올스타전 • 210420"}, {"id": "KHjkuEmxAWY", "title": "Rosalina(조민규,김주택) • 팬텀싱어 올스타전 • 210420"}, {"id": "NWo1l3w69Ng", "title": "SCARBOROUGH FAIR • 불후의 명곡 • 210501"}, {"id": "IJWDo-7w_zE", "title": "Stand By Me • Stand By Me • 2022"}, {"id": "94b4NTnFgQc", "title": "멀어지지 말아주세요 • The Beginning : World Tree • 2022"}, {"id": "u1YtcEbKcuE", "title": "Moonlight • The Beginning : World Tree • 2022"}, {"id": "ZevgwocjbuI", "title": "아직도 기억하고 있어요 • 유희열의 스케치북 • 220318"}, {"id": "KhxcS7LRcao", "title": "사랑의 맹세(Till) • 불후의 명곡 • 221210"}, {"id": "KophUNO0fD4", "title": "Chagall's Dream • Unfinished • 2023"}, {"id": "X6ZFhsY_n88", "title": "Scarborough Fair • THE LEGACY • 2026"}, {"id": "AaJEcxRPr0A", "title": "In un'altra vita • THE LEGACY • 2026"}, {"id": "0ehX7a743pE", "title": "Deliver Us • THE LEGACY ver. • 2026"}, {"id": "taPzoINVDhY", "title": "킬링보이스 • 딩고뮤직 • 260721"}], "고우림": [{"id": "rR--w9aikCM", "title": "L′immensita • 팬텀싱어2 • 2017"}, {"id": "w0KcwBP_Nno", "title": "Somewhere Out There(고우림, 시메 코스타) • 팬텀싱어2 • 2017"}, {"id": "gROnEPhy9Mg", "title": "L’immensita • Evolution • 2018"}, {"id": "Z1JLi1zjU_s", "title": "백만송이 장미 • 나의 아저씨 OST Part. 5 • 2018"}, {"id": "wODGtiptpbU", "title": "Angel • Mystique • 2019"}, {"id": "RzwudvYwSDQ", "title": "이 계절의 꽃 • Mystique • 2019"}, {"id": "UF7u-n4f99E", "title": "야상곡 • Mystique • 2019"}, {"id": "CthdlxCUChI", "title": "새야새야 파랑새야 • 녹두꽃 OST • 2019"}, {"id": "CsWTXNldL80", "title": "그리운 얼굴 • 불후의 명곡 • 190525"}, {"id": "EAtiy7PrtXA", "title": "나의 연인 • 불후의 명곡 • 190907"}, {"id": "ONXumzJ4XWA", "title": "굿바이 • 불후의 명곡 • 191116"}, {"id": "3O1b8yhBZjI", "title": "Stars • 열린 음악회 • 200301"}, {"id": "V5hq8seh9JQ", "title": "Mai Piu Cosi Lontano(마이 피유 코지 론타노) • 복면가왕 • 200419"}, {"id": "6mPz30ZKg7Q", "title": "Champions • 불후의 명곡 • 200704"}, {"id": "P1ce1r3FCjY", "title": "Sweet Dreams • 열린 음악회 • 200726"}, {"id": "1u0NSZtcL08", "title": "We Are The Champions • 불후의 명곡 • 201226"}, {"id": "j7QYQT43px4", "title": "My Heart Will Go On • The Forestella • 2021"}, {"id": "eDfNTukYrXQ", "title": "We Are The Champions • The Forestella • 2021"}, {"id": "6w8v6rMHAzI", "title": "눈물 속에 홀로 • The Forestella • 2021"}, {"id": "THDc0jeWf2E", "title": "당신이 듣던 • The Forestella • 2021"}, {"id": "Rf7C0M1AyRc", "title": "Je suis malade • 팬텀싱어 올스타전 • 2021"}, {"id": "TdyRa9zzvH0", "title": "Time In A Bottle • 팬텀싱어 올스타전 • 2021"}, {"id": "bIznr0ndpyc", "title": "삐에로 • 디 엠파이어: 법의 제국 • 2022"}, {"id": "q5PQEiJ4RyE", "title": "순정마초 포레스텔라 • 유희열의 스케치북 • 220311"}, {"id": "JLAkqK1H9DM", "title": "Warriors • 유희열의 스케치북 • 220603"}, {"id": "gxTAZ7TsdkM", "title": "Bad Romance • 불후의 명곡 • 220723"}, {"id": "f95exoC4Xxs", "title": "Legends Never Die • 불후의 명곡 • 230624"}, {"id": "tZNanKV47Zs", "title": "Arabian Nights • 열린 음악회 • 231015"}, {"id": "R7iOEfpkklk", "title": "Stuck In A Maze • BJJMUSIC ORIGINAL • 2024"}, {"id": "5lK3W7Wh9tI", "title": "Everything • Everything • 2025"}, {"id": "itTya5m8J64", "title": "Abracadabra • 불후의 명곡 • 250705"}, {"id": "mJp-j6_ClBU", "title": "창귀 • 창귀 • 2026"}, {"id": "6agJm6xDJmw", "title": "창귀 • 불후의 명곡 • 260718"}, {"id": "kFqmSQzs1xg", "title": "거짓말 거짓말 거짓말(고우림, 이충주) • 팬텀싱어 올스타전 • 2021"}], "저장소": [{"id": "yfBfmK0r2Zo", "title": "Evolution • Evolution • 2018"}, {"id": "s3WSojbd7fM", "title": "L'impossibile Vivere 포르테 디 콰트로 및 포레스텔라 • L'impossibile Vivere • 2018"}, {"id": "EjBDPTGEoYM", "title": "Intro: Mystique • Mystique • 2019"}, {"id": "dRAFnJCqP3E", "title": "Prelude De La Luna • Mystique • 2019"}, {"id": "K0rHSWR_TrI", "title": "Christmas Time 에이스 , 손호영(SHY) 및 포레스텔라(Forestella) • Christmas Time • 2021"}, {"id": "TV2m7aFxd0I", "title": "Christmas Time (Inst.) 에이스 , 손호영(SHY) 및 포레스텔라(Forestella) • Christmas Time • 2021"}, {"id": "qQsk5jbW6OQ", "title": "Intro : Lotus • [The Bloom : UTOPIA] The Borders of Utopia • 2022"}, {"id": "dNWPnqeku3o", "title": "UTOPIA (Instrumental) • [The Bloom : UTOPIA] The Borders of Utopia • 2022"}, {"id": "HjBGep9RCig", "title": "Intro: Runes • The Beginning : World Tree • 2022"}, {"id": "yY8qmQ5LY5A", "title": "Save our lives (Instrumental) • The Beginning : World Tree • 2022"}, {"id": "KfmHQrtjEXg", "title": "Moonlight (Instrumental) • The Beginning : World Tree • 2022"}, {"id": "2FhcWIGzGKw", "title": "멀어지지 말아 주세요 (Instrumental) • The Beginning : World Tree • 2022"}, {"id": "KUNTsEuOmKU", "title": "숲의 노래 (Instrumental) • The Beginning : World Tree • 2022"}, {"id": "j9JUU-sdnAc", "title": "For life (Instrumental) • The Beginning : World Tree • 2022"}, {"id": "VvSK10KSuZw", "title": "Snow Globe (Instrumental) • Unfinished • 2023"}, {"id": "VLBVsB0-lwA", "title": "White Night (백야) (Instrumental) • Unfinished • 2023"}, {"id": "7-W4vBPNujE", "title": "Chagall's Dream (Instrumental) • Unfinished • 2023"}, {"id": "gEOgcVktuPA", "title": "Chosen One (Inst.) • 아라문의 검 OST Part 1 • 2023"}, {"id": "qoqp4TuDg5c", "title": "아름다운 나라(with 송소희) • 열린음악회 • 230514"}]};
+let data=JSON.parse(JSON.stringify(seed)), mem='배두훈', cur=-1, shuf=false, rep='off', player=null, ready=false, playing=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s==='object')MEM.forEach(m=>{if(Array.isArray(s[m]))data[m]=s[m]})}catch(e){}
+let st={};try{st=JSON.parse(localStorage.getItem('fs-intro-state'))||{}}catch(e){}
+if(st.mem==='전체'||MEM.includes(st.mem))mem=st.mem;
+let list=data[mem], editI=-1;
+if(mem==='전체'){const x=(Array.isArray(st.mix)?st.mix:[]).map(([m,i])=>data[m]&&data[m][i]).filter(Boolean);list=x.length?x:mix(MEM.flatMap(m=>data[m]))}
+const owner=o=>MEM.find(m=>data[m].includes(o))||'';
+const isAll=()=>mem==='전체';
+function mix(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const warnStore=()=>{$('smsg').textContent='⚠ 이 브라우저에서는 목록을 저장할 수 없어요. 새로고침하면 바뀐 순서·곡이 사라져요. 카카오톡·네이버 앱 안의 브라우저 말고 크롬이나 사파리로 열어 주세요.';$('smsg').style.color='#b3261e'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){warnStore();return false}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseId(u){u=u.trim();if(/^[\w-]{11}$/.test(u))return u;
+ const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:null}
+function remember(){st.mem=mem;st.mix=mem==='전체'?list.map(x=>{const m=MEM.find(k=>data[k].includes(x));return m?[m,data[m].indexOf(x)]:null}).filter(Boolean):undefined;try{localStorage.setItem('fs-intro-state',JSON.stringify(st))}catch(e){}}
+function tabs(){remember();$('tabs').innerHTML=MEM.map(m=>`<button data-m="${m}" class="${m===mem?'on':''}">${m}</button>`).join('');$('allb').classList.toggle('on',isAll());$('sortm').hidden=isAll()}
+function render(){
+ $('list').innerHTML=list.map((s,i)=>{const play=s.id?`<button data-play="${i}">${i===cur&&playing?'정지':'재생'}</button>`:'';const link=s.id?`<button data-link="${i}">수정</button>`:`<button data-link="${i}">링크 넣기</button>`;
+  const row=editI===i?`<div class="lrow"><input id="tin" placeholder="곡 제목" value="${esc(s.title||'')}"><input id="lin" placeholder="유튜브 링크 붙여넣기" value="${s.id?'https://youtu.be/'+esc(s.id):''}"><button data-save="${i}">저장</button><button data-cancel="1">취소</button></div>`:'';
+  return `<li data-i="${i}" class="${i===cur?'cur':''} ${s.id?'':'nolink'}" style="flex-wrap:wrap"><span>${i===cur?'▶':i+1}</span><span class="t">${isAll()?`<span class="tag">${owner(s)}</span>`:''}${esc(s.title||s.id)}</span>${play}${link}${isAll()?'':`<button data-up="${i}" aria-label="위로" title="한 번 누르면 위로, 두 번 누르면 아래로">↕</button><button data-del="${i}" aria-label="삭제">삭제</button>`}${row}</li>`}).join('');
+ const n=list.filter(x=>x.id).length;
+ $('now').textContent=cur>=0&&list[cur]?'지금: '+(list[cur].title||list[cur].id):'';
+ if(editI>=0&&$('tin'))(list[editI].id?$('tin'):$('lin')).focus();
+}
+const ok=i=>list[i]&&list[i].id;
+function playAt(i,dir){if(!list.length)return;i=(i+list.length)%list.length;dir=dir||1;
+ let k=0;while(!ok(i)&&k<list.length){i=(i+dir+list.length)%list.length;k++}
+ if(!ok(i)){$('now').textContent='링크가 들어간 곡이 없습니다. ‘링크 넣기’로 추가하세요';return}
+ cur=i;$('err').hidden=true;render();if(ready)player.loadVideoById(list[cur].id)}
+function nextIdx(){const c=list.map((x,i)=>i).filter(ok);if(!c.length)return -1;
+ if(shuf&&c.length>1){let r;do r=c[Math.floor(Math.random()*c.length)];while(r===cur);return r}
+ const n=c.find(i=>i>cur);return n!=null?n:(rep==='all'?c[0]:-1)}
+let lastUp={t:0,i:-1},upT=null;
+const move=(i,dir)=>{const j=i+dir;if(j<0||j>=list.length)return;[list[i],list[j]]=[list[j],list[i]];if(cur===i)cur=j;else if(cur===j)cur=i;save();render()};
+$('list').onclick=e=>{const d=e.target.dataset;
+ if(d.play!=null){const i=+d.play;if(i===cur){if(ready)(playing?player.pauseVideo():player.playVideo())}else playAt(i);return}
+ if(d.link!=null){editI=editI===+d.link?-1:+d.link;render();return}
+ if(d.cancel!=null){editI=-1;render();return}
+ if(d.save!=null){const v=$('lin').value.trim(),i=+d.save,t=$('tin').value.replace(/\s*\/\s*/g,' • ').trim();
+  if(!t&&!v){$('tin').placeholder='곡 제목이나 링크를 입력하세요';return}
+  if(!v){list[i].id='';list[i].title=t;editI=-1;save();render();return}
+  const id=parseId(v);if(!id){$('lin').value='';$('lin').placeholder='올바른 유튜브 링크가 아닙니다';return}
+  list[i].id=id;list[i].title=t||id;editI=-1;save();render();return}
+ if(e.target.tagName==='INPUT')return;
+ if(d.del!=null){const i=+d.del;list.splice(i,1);if(i<cur)cur--;else if(i===cur)cur=-1;editI=-1;save();render();return}
+ if(d.up!=null){const i=+d.up,t=Date.now();
+  if(lastUp.i===i&&t-lastUp.t<350){clearTimeout(upT);upT=null;lastUp={t:0,i:-1};move(i,1);return}
+  lastUp={t,i};clearTimeout(upT);upT=setTimeout(()=>{upT=null;move(i,-1)},320);return}
+ if(e.target.closest('a'))return;const li=e.target.closest('li');if(li)playAt(+li.dataset.i)};
+$('tabs').onclick=e=>{const m=e.target.dataset.m;if(!m||m===mem)return;mem=m;list=data[m];cur=-1;editI=-1;tabs();render();
+ if(ready)player.stopVideo();$('err').hidden=true};
+$('allb').onclick=()=>{mem='전체';list=mix(MEM.flatMap(m=>data[m]));cur=-1;editI=-1;tabs();render();
+ if(ready)player.stopVideo();if(list.some(x=>x.id))playAt(0)};
+$('prev').onclick=()=>playAt(cur<=0?list.length-1:cur-1,-1);
+$('next').onclick=()=>{const n=nextIdx();playAt(n<0?0:n)};
+$('play').onclick=()=>{if(!ready)return;if(cur<0)return playAt(0);
+ player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
+$('shuf').onclick=e=>{shuf=!shuf;e.target.classList.toggle('on',shuf)};
+$('rep').onclick=e=>{rep=rep==='all'?'one':rep==='one'?'off':'all';e.target.textContent='반복: '+({all:'전체',one:'한 곡',off:'끔'})[rep]};
+const sk=s=>{const p=String(s.title||s.id||'').split(' • ').map(x=>x.trim());const last=p.length>=2?p[p.length-1]:'';let d=/^(\d{4}년?|\d{6}|\d{8})$/.test(last)?last.replace(/\D/g,''):'';if(d.length===4)d+='0000';else if(d.length===6)d='20'+d;const mid=p.length>=2?p[1]:'';const ko=/^[\uac00-\ud7a3]/.test(mid);return{d:d||'99999999',mid,r:mid?(ko?1:0):2,lm:mid.toLowerCase()}};
+const cmpD=(a,b)=>a.p.d<b.p.d?-1:a.p.d>b.p.d?1:0;
+const cmpM=(a,b)=>a.p.r-b.p.r||(a.p.lm<b.p.lm?-1:a.p.lm>b.p.lm?1:0);
+function doSort(kind){if(isAll())return;const arr=data[mem],cobj=list[cur];
+ const items=arr.map(s=>({s,p:sk(s)}));
+ const undated=x=>x.p.d==='99999999';
+ const cmpDDesc=(a,b)=>undated(a)-undated(b)||(a.p.d<b.p.d?1:a.p.d>b.p.d?-1:0);
+ if(kind==='evo'||kind==='legacy'){const desc=kind==='legacy';
+  const groups=new Map();items.forEach(x=>{const g=x.p.mid;if(!groups.has(g))groups.set(g,[]);groups.get(g).push(x)});
+  const gs=[...groups.entries()].map(([m,xs])=>{const ds=xs.map(x=>x.p.d).filter(d=>d!=='99999999');
+   const rank=!m?2:/^[\uac00-\ud7a3]/.test(m)?1:0;
+   const kd=ds.length?(desc?ds.reduce((a,b)=>a>b?a:b):ds.reduce((a,b)=>a<b?a:b)):(desc?'':'99999999');
+   return{xs,rank,kd,lm:m.toLowerCase()}});
+  gs.sort((a,b)=>{if(a.rank!==b.rank)return a.rank-b.rank;
+   const c=desc?(a.kd<b.kd?1:a.kd>b.kd?-1:0):(a.kd<b.kd?-1:a.kd>b.kd?1:0);
+   return c||(a.lm<b.lm?-1:a.lm>b.lm?1:0)});
+  data[mem]=gs.flatMap(g=>g.xs.sort(desc?cmpDDesc:cmpD)).map(x=>x.s)}
+ else if(kind==='now'){items.sort((a,b)=>cmpDDesc(a,b)||cmpM(a,b));data[mem]=items.map(x=>x.s)}
+ else{items.sort((a,b)=>cmpD(a,b)||cmpM(a,b));data[mem]=items.map(x=>x.s)}
+ list=data[mem];cur=list.indexOf(cobj);editI=-1;save();render()}
+$('sortm').onclick=e=>{const k=e.target.dataset.s;if(k)doSort(k)};
+$('list').onkeydown=e=>{if(e.key==='Enter'&&(e.target.id==='lin'||e.target.id==='tin'))$('list').querySelector('[data-save]').click()};
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('player',{playerVars:Object.assign({playsinline:1,rel:0},location.protocol.startsWith('http')?{origin:location.origin}:{}),
+ events:{onReady:()=>{ready=true;if(cur>=0)player.cueVideoById(list[cur].id)},
+  onStateChange:e=>{$('play').textContent=e.data===1?'⏸ 일시정지':'▶ 재생';playing=e.data===1;document.querySelectorAll('[data-play]').forEach(b=>{b.textContent=+b.dataset.play===cur&&playing?'정지':'재생'});
+   if(e.data===0){if(rep==='one')return player.playVideo();const n=nextIdx();if(n>=0)playAt(n)}},
+  onError:e=>{const c=e.data,v=list[cur]?list[cur].id:'';
+   const why={2:'영상 주소가 잘못됨',5:'이 기기에서 재생 불가',100:'영상이 삭제되었거나 비공개',101:'영상 주인이 다른 사이트 재생을 막아 둠',150:'영상 주인이 다른 사이트 재생을 막아 둠',153:'파일을 바로 열어서 유튜브가 재생을 거부함 (웹 주소로 열어야 함)'}[c]||'알 수 없는 오류';
+   $('err').innerHTML=`오류 ${c}: ${why}. <a href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">유튜브에서 바로 보기↗</a>`;$('err').hidden=false;
+   if(c!==153){const n=nextIdx();if(n>=0)setTimeout(()=>playAt(n),2500)}}}})};
+try{localStorage.setItem('fs-test','1');localStorage.removeItem('fs-test')}catch(e){warnStore()}
+tabs();render();
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
+}
+</script>
+</body>
+</html>
